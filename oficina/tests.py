@@ -68,7 +68,12 @@ class AgendamentoApiTests(APITestCase):
     def test_data_invalida_retorna_400(self):
         self.dados["data_agendamento"] = "25/12/2026"
         self.assertEqual(self.criar().status_code, 400)
-
+        
+    def test_patch_nao_permitido(self):
+        novo = self.criar().data["id"]
+        resp = self.client.patch(f"/api/agendamentos/{novo}/", {"status": "confirmado"}, format="json")
+        self.assertEqual(resp.status_code, 405)
+        
     def test_filtro_por_status(self):
         self.criar()
         self.dados["status"] = "confirmado"

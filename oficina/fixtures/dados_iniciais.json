@@ -1,0 +1,12 @@
+[
+  {"model": "oficina.servico", "pk": 1, "fields": {"titulo": "Freios", "descricao": "Manutenção e revisão completa do sistema de freios: pastilhas, discos, fluido e cilindros.", "categoria": "SAFETY & PERFORMANCE"}},
+  {"model": "oficina.servico", "pk": 2, "fields": {"titulo": "Suspensão", "descricao": "Diagnóstico e manutenção completa da suspensão dianteira e traseira.", "categoria": "STABILITY & CONTROL"}},
+  {"model": "oficina.servico", "pk": 3, "fields": {"titulo": "Diagnóstico", "descricao": "Scanner automotivo e diagnóstico eletrônico completo.", "categoria": "SYSTEM ANALYSIS"}},
+  {"model": "oficina.servico", "pk": 4, "fields": {"titulo": "Revisão Preventiva", "descricao": "Checklist completo para manter seu veículo em perfeito estado.", "categoria": "PREVENTIVE CARE"}},
+  {"model": "oficina.servico", "pk": 5, "fields": {"titulo": "Elétrica Automotiva", "descricao": "Diagnóstico e reparo do sistema elétrico, bateria e alternador.", "categoria": "ELECTRICAL SYSTEM"}},
+  {"model": "oficina.servico", "pk": 6, "fields": {"titulo": "Injeção Eletrônica", "descricao": "Limpeza e regulagem do sistema de injeção para melhor performance.", "categoria": "FUEL SYSTEM"}},
+
+  {"model": "oficina.agendamento", "pk": 1, "fields": {"nome_cliente": "Cliente Teste 1", "telefone": "(51) 90000-0001", "servico": 1, "data_agendamento": "2026-12-15", "status": "pendente", "observacao": "Barulho ao frear"}},
+  {"model": "oficina.agendamento", "pk": 2, "fields": {"nome_cliente": "Cliente Teste 2", "telefone": "(51) 90000-0002", "servico": 3, "data_agendamento": "2026-12-16", "status": "confirmado", "observacao": "Luz do motor acesa"}},
+  {"model": "oficina.agendamento", "pk": 3, "fields": {"nome_cliente": "Cliente Teste 3", "telefone": "(51) 90000-0003", "servico": 4, "data_agendamento": "2026-12-20", "status": "pendente", "observacao": null}}
+]

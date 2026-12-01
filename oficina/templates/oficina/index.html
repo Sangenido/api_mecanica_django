@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Box 377 - Painel da API</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --bg:#f5f6f8; --card:#fff; --text:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#c0392b; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#14171c; --card:#1d2128; --text:#e8eaee; --muted:#9aa3b2; --line:#2c323c; --accent:#e5594a; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:24px 16px; max-width:1000px; margin:0 auto; }
+    h1 { margin:0 0 4px; font-size:1.5rem; }
+    header p { margin:0; color:var(--muted); }
+    nav { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+    nav a { padding:6px 12px; border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none; background:var(--card); font-size:.9rem; }
+    nav a:hover { border-color:var(--accent); color:var(--accent); }
+    main { max-width:1000px; margin:0 auto; padding:0 16px 40px; display:grid; gap:20px; }
+    section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; overflow-x:auto; }
+    h2 { margin:0 0 12px; font-size:1.1rem; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td.wrap { white-space:normal; min-width:180px; }
+    th { color:var(--muted); font-weight:600; }
+    .badge { padding:2px 8px; border-radius:99px; font-size:.78rem; border:1px solid var(--line); }
+    .badge.confirmado, .badge.concluido { border-color:#2e9e5b; color:#2e9e5b; }
+    .badge.pendente { border-color:#d98e04; color:#d98e04; }
+    .badge.cancelado { border-color:var(--accent); color:var(--accent); }
+    .msg { color:var(--muted); font-size:.9rem; }
+    .erro { color:var(--accent); }
+    button { padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+    button:hover { border-color:var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Box 377 Oficina</h1>
+    <p>Dados lidos em tempo real da API REST (Django + DRF)</p>
+    <nav>
+      <a href="/api/docs/">Swagger</a>
+      <a href="/api/servicos/">/api/servicos/</a>
+      <a href="/api/agendamentos/">/api/agendamentos/</a>
+      <a href="/admin/">Admin Django</a>
+      <button id="atualizar" type="button">Atualizar</button>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Serviços</h2>
+      <table id="tb-servicos">
+        <thead><tr><th>ID</th><th>Título</th><th>Categoria</th><th>Descrição</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="msg" id="msg-servicos"></p>
+    </section>
+
+    <section>
+      <h2>Agendamentos</h2>
+      <table id="tb-agendamentos">
+        <thead><tr><th>ID</th><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Data</th><th>Status</th><th>Observação</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="msg" id="msg-agendamentos"></p>
+    </section>
+  </main>
+
+  <script>
+    function celula(tr, valor, classe) {
+      const td = document.createElement("td");
+      td.textContent = valor ?? "";
+      if (classe) td.className = classe;
+      tr.appendChild(td);
+      return td;
+    }
+
+    function formatarData(iso) {
+      const [a, m, d] = iso.split("-");
+      return `${d}/${m}/${a}`;
+    }
+
+    async function carregar(url, tabela, msg, montarLinha) {
+      const corpo = document.querySelector(`#${tabela} tbody`);
+      const aviso = document.getElementById(msg);
+      corpo.innerHTML = "";
+      aviso.textContent = "Carregando...";
+      aviso.classList.remove("erro");
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const dados = await resp.json();
+        dados.forEach(item => corpo.appendChild(montarLinha(item)));
+        aviso.textContent = dados.length ? `${dados.length} registro(s)` : "Nenhum registro.";
+      } catch (e) {
+        aviso.textContent = "Erro ao carregar: " + e.message;
+        aviso.classList.add("erro");
+      }
+    }
+
+    function linhaServico(s) {
+      const tr = document.createElement("tr");
+      celula(tr, s.id);
+      celula(tr, s.titulo);
+      celula(tr, s.categoria);
+      celula(tr, s.descricao, "wrap");
+      return tr;
+    }
+
+    function linhaAgendamento(a) {
+      const tr = document.createElement("tr");
+      celula(tr, a.id);
+      celula(tr, a.nome_cliente);
+      celula(tr, a.telefone);
+      celula(tr, a.servico_titulo);
+      celula(tr, formatarData(a.data_agendamento));
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + a.status;
+      badge.textContent = a.status;
+      td.appendChild(badge);
+      tr.appendChild(td);
+      celula(tr, a.observacao, "wrap");
+      return tr;
+    }
+
+    function atualizarTudo() {
+      carregar("/api/servicos/", "tb-servicos", "msg-servicos", linhaServico);
+      carregar("/api/agendamentos/", "tb-agendamentos", "msg-agendamentos", linhaAgendamento);
+    }
+
+    document.getElementById("atualizar").addEventListener("click", atualizarTudo);
+    atualizarTudo();
+  </script>
+</body>
+</html>

@@ -14,7 +14,7 @@ class ServicoViewSet(viewsets.ModelViewSet):
 
     queryset = Servico.objects.all()
     serializer_class = ServicoSerializer
-
+    http_method_names = ["get", "post", "put", "delete"]
     def destroy(self, request, *args, **kwargs):
         try:
             return super().destroy(request, *args, **kwargs)
